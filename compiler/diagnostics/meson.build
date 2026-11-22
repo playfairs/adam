@@ -1,0 +1,1 @@
+diagnostics_source = files('diagnostics.c')

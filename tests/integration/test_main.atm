@@ -1,0 +1,20 @@
+fn sum(i32 left, i32 right) -> i32 {
+    add left, right;
+    ret left;
+}
+
+fn widen(i64 value) -> i64 {
+    add value, 5;
+    ret value;
+}
+
+fn main() -> i32 {
+    i64 wide = widen(5);
+    i32 result = 21;
+    sub result, 3;
+    mul result, 2;
+    div result, 3;
+    i32 adjustment = sum(4, -6);
+    add result, adjustment;
+    ret result;
+}

@@ -1,0 +1,6 @@
+fn main() -> i32 {
+    i32 left = 7;
+    i32 right = 3;
+    add left, right;
+    ret left;
+}

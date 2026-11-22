@@ -1,0 +1,7 @@
+fn main() -> i32 {
+    i32 value = -2147483648;
+    i32 divisor = -1;
+    div value, divisor;
+    sub value, 1;
+    ret value;
+}
