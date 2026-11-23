@@ -1,0 +1,11 @@
+[package]
+name = "atom-standard"
+version = "1.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+atom-runtime = { path = "../runtime" }
+
+[lib]
+crate-type = ["rlib", "cdylib", "staticlib"]

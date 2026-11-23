@@ -1,9 +1,9 @@
-fn sum(left: i32, right: i32) -> i32 {
-    return left + right;
+fn add(a: i32, b: i32) -> i32 {
+    return a + b;
 }
 
 fn main() -> i32 {
-    let mut result: i32 = (10 + 5) * 2 / 3;
-    result += sum(5, 5) - 10;
-    return result;
+    let mut value: i32 = 10;
+    value += add(5, 3);
+    return value;
 }

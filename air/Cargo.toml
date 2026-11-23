@@ -1,0 +1,6 @@
+[package]
+name = "adam-air"
+version = "1.1.0"
+edition = "2024"
+description = "Atomic Intermediate Representation"
+license = "Apache-2.0"

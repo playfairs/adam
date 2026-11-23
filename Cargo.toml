@@ -1,0 +1,13 @@
+[workspace]
+members = ["compiler", "air", "runtime", "standard"]
+resolver = "3"
+
+[workspace.package]
+version = "1.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+adam-air = { path = "air" }
+atom-runtime = { path = "runtime" }
+atom-standard = { path = "standard" }

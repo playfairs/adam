@@ -1,0 +1,6 @@
+pub fn abs(value: i64) -> i64;
+pub fn min(left: i64, right: i64) -> i64;
+pub fn max(left: i64, right: i64) -> i64;
+pub fn square(value: i64) -> i64;
+pub fn power(base: i64, exponent: u32) -> i64;
+pub fn clamp(value: i64, minimum: i64, maximum: i64) -> i64;

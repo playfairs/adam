@@ -1,0 +1,2 @@
+pub fn argc() -> i64;
+pub fn exit(code: i32) -> void;

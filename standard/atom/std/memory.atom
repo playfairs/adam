@@ -1,0 +1,3 @@
+pub fn alloc(size: u64) -> i64;
+pub fn free(ptr: i64, size: u64) -> i32;
+pub fn realloc(ptr: i64, old_size: u64, new_size: u64) -> i64;

@@ -1,4 +1,0 @@
-fn main() -> i32 {
-    i32 divisor = 0;
-    return 5 / divisor;
-}
