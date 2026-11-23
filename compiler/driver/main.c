@@ -1,3 +1,4 @@
+#define _DARWIN_C_SOURCE
 #define _POSIX_C_SOURCE 200809L
 
 #include "adam/air.h"
@@ -22,9 +23,10 @@ extern char **environ;
 static void print_help(void) {
   puts("Adam: The Atomic Compiler");
   puts("Usage:");
-  puts("  adam build <source.atm> [-o <output>]");
-  puts("  adam emit-asm <source.atm>");
-  puts("  adam check <source.atm>");
+  puts("  adam run [<source.atm|source.atom>|<project-directory>]");
+  puts("  adam build <source.atm|source.atom> [-o <output>]");
+  puts("  adam emit-asm <source.atm|source.atom>");
+  puts("  adam check <source.atm|source.atom>");
   puts("  adam --version");
   puts("  adam --help");
 }
@@ -65,9 +67,13 @@ static char *read_file(const char *filename, size_t *length) {
   return text;
 }
 
-static bool has_atm_extension(const char *filename) {
+static size_t source_extension_length(const char *filename) {
   size_t length = strlen(filename);
-  return length >= 4 && strcmp(filename + length - 4, ".atm") == 0;
+  if (length >= 5 && strcmp(filename + length - 5, ".atom") == 0)
+    return 5;
+  if (length >= 4 && strcmp(filename + length - 4, ".atm") == 0)
+    return 4;
+  return 0;
 }
 
 static bool compile_source(const char *filename, bool generate_assembly,
@@ -99,8 +105,9 @@ static char *default_output(const char *source) {
   if (output == NULL)
     return NULL;
   size_t length = strlen(output);
-  if (length >= 4 && strcmp(output + length - 4, ".atm") == 0)
-    output[length - 4] = '\0';
+  size_t extension_length = source_extension_length(output);
+  if (extension_length != 0)
+    output[length - extension_length] = '\0';
   return output;
 }
 
@@ -188,6 +195,132 @@ static int build_executable(const char *source, const char *output) {
 #endif
 }
 
+static int execute_program(const char *executable) {
+  char *arguments[] = {(char *)executable, NULL};
+  pid_t child;
+  int result = posix_spawn(&child, executable, NULL, NULL, arguments, environ);
+  if (result != 0) {
+    fprintf(stderr, "adam: cannot start program: %s\n", strerror(result));
+    return 1;
+  }
+  int status;
+  while (waitpid(child, &status, 0) < 0) {
+    if (errno != EINTR) {
+      fprintf(stderr, "adam: cannot wait for program: %s\n", strerror(errno));
+      return 1;
+    }
+  }
+  if (WIFEXITED(status))
+    return WEXITSTATUS(status);
+  if (WIFSIGNALED(status))
+    return 128 + WTERMSIG(status);
+  fprintf(stderr, "adam: program terminated abnormally\n");
+  return 1;
+}
+
+static int run_source(const char *source) {
+#if !defined(__aarch64__)
+  (void)source;
+  fprintf(stderr, "adam: running programs currently requires Apple ARM64\n");
+  return 1;
+#else
+  char directory[] = "/tmp/adam-run-XXXXXX";
+  if (mkdtemp(directory) == NULL) {
+    fprintf(stderr, "adam: cannot create temporary directory: %s\n",
+            strerror(errno));
+    return 1;
+  }
+  char executable[sizeof(directory) + sizeof("/program")];
+  int path_length =
+      snprintf(executable, sizeof(executable), "%s/program", directory);
+  if (path_length < 0 || (size_t)path_length >= sizeof(executable)) {
+    fprintf(stderr, "adam: cannot create temporary executable path\n");
+    rmdir(directory);
+    return 1;
+  }
+  int result = build_executable(source, executable);
+  if (result == 0)
+    result = execute_program(executable);
+  if (unlink(executable) != 0 && errno != ENOENT) {
+    fprintf(stderr, "adam: cannot remove temporary executable '%s': %s\n",
+            executable, strerror(errno));
+    if (result == 0)
+      result = 1;
+  }
+  if (rmdir(directory) != 0) {
+    fprintf(stderr, "adam: cannot remove temporary directory '%s': %s\n",
+            directory, strerror(errno));
+    if (result == 0)
+      result = 1;
+  }
+  return result;
+#endif
+}
+
+static char *project_source(const char *directory) {
+  struct stat directory_info;
+  if (stat(directory, &directory_info) != 0) {
+    fprintf(stderr, "adam: cannot access project directory '%s': %s\n",
+            directory, strerror(errno));
+    return NULL;
+  }
+  if (!S_ISDIR(directory_info.st_mode)) {
+    fprintf(stderr, "adam: '%s' is not a project directory\n", directory);
+    return NULL;
+  }
+  const char *entry_points[] = {"main.atom", "main.atm"};
+  size_t directory_length = strlen(directory);
+  bool needs_separator =
+      directory_length > 0 && directory[directory_length - 1] != '/';
+  for (size_t i = 0; i < sizeof(entry_points) / sizeof(entry_points[0]); ++i) {
+    size_t path_size = directory_length + (needs_separator ? 1 : 0) +
+                       strlen(entry_points[i]) + 1;
+    char *candidate = malloc(path_size);
+    if (candidate == NULL) {
+      fprintf(stderr, "adam: cannot allocate project source path\n");
+      return NULL;
+    }
+    snprintf(candidate, path_size, "%s%s%s", directory,
+             needs_separator ? "/" : "", entry_points[i]);
+    struct stat source_info;
+    if (stat(candidate, &source_info) == 0) {
+      if (S_ISREG(source_info.st_mode))
+        return candidate;
+      free(candidate);
+      continue;
+    }
+    int error = errno;
+    free(candidate);
+    if (error != ENOENT && error != ENOTDIR) {
+      fprintf(stderr, "adam: cannot inspect project entry point in '%s': %s\n",
+              directory, strerror(error));
+      return NULL;
+    }
+  }
+  fprintf(stderr,
+          "adam: no main.atom or main.atm found in project directory '%s'\n",
+          directory);
+  return NULL;
+}
+
+static int run_target(const char *target) {
+  struct stat target_info;
+  if (stat(target, &target_info) == 0 && S_ISDIR(target_info.st_mode)) {
+    char *source = project_source(target);
+    if (source == NULL)
+      return 1;
+    int result = run_source(source);
+    free(source);
+    return result;
+  }
+  if (source_extension_length(target) == 0) {
+    fprintf(stderr,
+            "adam: expected a .atm/.atom source file or a project directory\n");
+    return 2;
+  }
+  return run_source(target);
+}
+
 int main(int argc, char **argv) {
   if (argc == 2 && strcmp(argv[1], "--help") == 0) {
     print_help();
@@ -197,14 +330,21 @@ int main(int argc, char **argv) {
     puts("adam 0.1.0");
     return 0;
   }
+  if (argc >= 2 && strcmp(argv[1], "run") == 0) {
+    if (argc > 3) {
+      fprintf(stderr, "adam: run accepts at most one source or directory\n");
+      return 2;
+    }
+    return run_target(argc == 3 ? argv[2] : ".");
+  }
   if (argc < 3) {
     print_help();
     return 2;
   }
   const char *command = argv[1];
   const char *source = argv[2];
-  if (!has_atm_extension(source)) {
-    fprintf(stderr, "adam: source file must use the .atm extension\n");
+  if (source_extension_length(source) == 0) {
+    fprintf(stderr, "adam: source file must use the .atm or .atom extension\n");
     return 2;
   }
   if (strcmp(command, "check") == 0 && argc == 3) {

@@ -1,5 +1,3 @@
 fn main() -> i32 {
-    i32 value = 2147483647;
-    add value, 2;
-    ret value;
+    return 2147483647 + 2;
 }

@@ -1,43 +1,53 @@
 Adam, The Atomic Compiler
 ====
 
-Adam is the first small compiler for Atom, a low-level language with typed
-integer locals, functions, arithmetic instructions, and explicit returns.
-The compiler is written in C17 and emits Apple ARM64 assembly for the system
+Atom is a human-readable, low-level systems programming language inspired by C
+and D. It has signed and unsigned 8-, 16-, 32-, and 64-bit integers, booleans,
+void functions, typed pointers to local variables, familiar expressions,
+conditionals, and loops. Adam is its first compiler.
+Atom source files can use either the ``.atom`` or ``.atm`` extension. The
+compiler is written in C17 and emits Apple ARM64 assembly for the system
 assembler and linker.
 
 Build
 -----
 
-On Apple Silicon, enter the Nix development environment or install Meson,
-Ninja, and a C17 compiler:
+On Apple Silicon, enter the Nix development environment, which provides Nox
+and a C17 compiler:
 
 .. code-block:: console
 
    nix develop
-   just build
-   just test
+   nox setup build
+   nox build build
+   nox task test
 
 Compile a first program
 -----------------------
 
-Save this as ``main.atm``:
+Save this as ``main.atom``:
 
 .. code-block:: atom
 
+   fn sum(left: i32, right: i32) -> i32 {
+       return left + right;
+   }
+
    fn main() -> i32 {
-       i32 left = 7;
-       i32 right = 3;
-       add left, right;
-       ret left;
+       let mut result: i32 = (10 + 5) * 2 / 3;
+       result += sum(5, 5) - 10;
+       return result;
    }
 
 Build and run it with:
 
 .. code-block:: console
 
-   adam build main.atm
-   ./main
+   adam run main.atom
+   adam run
+   adam run .
 
-The executable returns status code ``10``. See ``docs/language.rst`` for the
+The directory forms look for ``main.atom`` first, then ``main.atm``. The
+program returns status code ``10``. The ``.atm`` extension and older source
+syntax remain supported for compatibility. See ``docs/language.rst`` for the
 supported language and integer rules.

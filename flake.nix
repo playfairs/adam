@@ -1,10 +1,20 @@
 {
   description = "Adam, The Atomic Compiler";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nox = {
+      url = "git+https://gitlab.com/repolish/nox.git?ref=dev&submodules=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
 
   outputs =
-    { self, nixpkgs }:
+    {
+      self,
+      nixpkgs,
+      nox,
+    }:
     let
       systems = [ "aarch64-darwin" ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
@@ -12,7 +22,10 @@
         system:
         let
           pkgs = import nixpkgs { inherit system; };
-          adam = import ./.nix/buildPackage.nix { inherit pkgs; };
+          noxPackage = nox.packages.${system}.default;
+          adam = import ./.nix/buildPackage.nix {
+            inherit noxPackage pkgs;
+          };
         in
         {
           default = adam;
@@ -39,9 +52,12 @@
         system:
         let
           pkgs = import nixpkgs { inherit system; };
+          noxPackage = nox.packages.${system}.default;
         in
         {
-          default = import ./.nix/devShell.nix { inherit pkgs; };
+          default = import ./.nix/devShell.nix {
+            inherit noxPackage pkgs;
+          };
         }
       );
       formatter = forAllSystems (

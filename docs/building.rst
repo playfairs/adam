@@ -6,28 +6,22 @@ Requirements
 
 Native executable generation currently targets Apple Silicon macOS and uses
 the system Apple SDK, Clang assembler, and linker. The project build uses C17,
-Meson, and Ninja.
+and Nox. Enter ``nix develop`` to get Nox and the C toolchain.
 
-Meson
------
+Nox
+---
 
-Configure, compile, test, and install with:
+Configure and build the project, run tests, or check a source file with:
 
 .. code-block:: console
 
-   meson setup builddir
-   meson compile -C builddir
-   meson test -C builddir --print-errorlogs
-   meson install -C builddir
+   nox setup build
+   nox build build
+   nox task test
+   nox task check
 
-Use ``--buildtype release`` for an optimized build.
-
-Just
-----
-
-The Just recipes provide common shortcuts: ``just build``, ``just release``,
-``just run``, ``just test``, ``just check``, ``just fmt``, ``just clean``, and
-``just install``.
+Use ``nox task release`` for an optimized build and ``nox task install`` to
+install Adam.
 
 Nix
 ---

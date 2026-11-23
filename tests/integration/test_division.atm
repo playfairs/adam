@@ -1,5 +1,3 @@
 fn main() -> i32 {
-    i32 value = -7;
-    div value, 3;
-    ret value;
+    return -7 / 3;
 }

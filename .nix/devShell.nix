@@ -1,15 +1,13 @@
-{ pkgs }:
+{ pkgs, noxPackage }:
 pkgs.mkShell {
-  packages = with pkgs; [
-    clang
-    clang-tools
-    meson
-    ninja
-    just
-    nixfmt
-    lldb
-    gnumake
-    git
+  packages = [
+    pkgs.clang
+    pkgs.clang-tools
+    pkgs.nixfmt
+    pkgs.lldb
+    pkgs.gnumake
+    pkgs.git
+    noxPackage
   ];
   shellHook = ''
     printf '%s\n' "Adam development environment: The Atomic Compiler"

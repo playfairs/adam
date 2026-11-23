@@ -1,0 +1,42 @@
+project "adam" {
+    description = "Adam, the Atomic Compiler for Atom."
+    version = "0.1.0"
+    license = "Apache-2.0"
+
+    library.static "adam_compiler" {
+        sources = [
+            "compiler/core/core.c",
+            "compiler/diagnostics/diagnostics.c",
+            "compiler/frontend/lexer/lexer.c",
+            "compiler/frontend/parser/parser.c",
+            "compiler/frontend/semantic/semantic.c",
+            "compiler/middle/air/air.c",
+            "compiler/backend/arm64/codegen.c"
+        ]
+        include_dirs = ["include"]
+        flags = ["-std=c17", "-Wall", "-Wextra"]
+        install = false
+    }
+
+    executable "adam" {
+        sources = ["compiler/driver/main.c"]
+        include_dirs = ["include"]
+        dependencies = ["adam_compiler"]
+        flags = ["-std=c17", "-Wall", "-Wextra"]
+        install = true
+    }
+
+    executable "test_compiler" {
+        sources = ["tests/test_compiler.c"]
+        include_dirs = ["include"]
+        dependencies = ["adam_compiler"]
+        flags = ["-std=c17", "-Wall", "-Wextra"]
+        install = false
+    }
+
+    executable "test_integration" {
+        sources = ["tests/integration/test_integration.c"]
+        flags = ["-std=c17", "-Wall", "-Wextra"]
+        install = false
+    }
+}

@@ -59,12 +59,48 @@ static bool push_token(Lexer *lexer, AdamToken token) {
 static AdamTokenKind keyword(const char *text, size_t length) {
   if (length == 2 && memcmp(text, "fn", 2) == 0)
     return ADAM_TOKEN_FN;
+  if (length == 3 && memcmp(text, "let", 3) == 0)
+    return ADAM_TOKEN_LET;
+  if (length == 3 && memcmp(text, "mut", 3) == 0)
+    return ADAM_TOKEN_MUT;
   if (length == 3 && memcmp(text, "ret", 3) == 0)
     return ADAM_TOKEN_RET;
+  if (length == 6 && memcmp(text, "return", 6) == 0)
+    return ADAM_TOKEN_RET;
+  if (length == 2 && memcmp(text, "i8", 2) == 0)
+    return ADAM_TOKEN_I8;
+  if (length == 3 && memcmp(text, "i16", 3) == 0)
+    return ADAM_TOKEN_I16;
   if (length == 3 && memcmp(text, "i32", 3) == 0)
     return ADAM_TOKEN_I32;
   if (length == 3 && memcmp(text, "i64", 3) == 0)
     return ADAM_TOKEN_I64;
+  if (length == 2 && memcmp(text, "u8", 2) == 0)
+    return ADAM_TOKEN_U8;
+  if (length == 3 && memcmp(text, "u16", 3) == 0)
+    return ADAM_TOKEN_U16;
+  if (length == 3 && memcmp(text, "u32", 3) == 0)
+    return ADAM_TOKEN_U32;
+  if (length == 3 && memcmp(text, "u64", 3) == 0)
+    return ADAM_TOKEN_U64;
+  if (length == 4 && memcmp(text, "bool", 4) == 0)
+    return ADAM_TOKEN_BOOL;
+  if (length == 4 && memcmp(text, "void", 4) == 0)
+    return ADAM_TOKEN_VOID;
+  if (length == 4 && memcmp(text, "true", 4) == 0)
+    return ADAM_TOKEN_TRUE;
+  if (length == 5 && memcmp(text, "false", 5) == 0)
+    return ADAM_TOKEN_FALSE;
+  if (length == 2 && memcmp(text, "if", 2) == 0)
+    return ADAM_TOKEN_IF;
+  if (length == 4 && memcmp(text, "else", 4) == 0)
+    return ADAM_TOKEN_ELSE;
+  if (length == 5 && memcmp(text, "while", 5) == 0)
+    return ADAM_TOKEN_WHILE;
+  if (length == 5 && memcmp(text, "break", 5) == 0)
+    return ADAM_TOKEN_BREAK;
+  if (length == 8 && memcmp(text, "continue", 8) == 0)
+    return ADAM_TOKEN_CONTINUE;
   return ADAM_TOKEN_IDENTIFIER;
 }
 
@@ -97,12 +133,11 @@ static bool scan_integer(Lexer *lexer) {
   errno = 0;
   char *end = NULL;
   unsigned long long value = strtoull(digits, &end, 10);
-  bool valid =
-      errno != ERANGE && *end == '\0' && value <= UINT64_C(9223372036854775808);
+  bool valid = errno != ERANGE && *end == '\0';
   free(digits);
   if (!valid) {
     adam_diagnostic(lexer->source, start, "lexical error",
-                    "integer literal is outside the i64 range");
+                    "integer literal is outside the u64 range");
     return false;
   }
   AdamToken token = {0};
@@ -137,25 +172,92 @@ static bool scan_punctuation(Lexer *lexer) {
   case ';':
     kind = ADAM_TOKEN_SEMICOLON;
     break;
+  case ':':
+    kind = ADAM_TOKEN_COLON;
+    break;
   case '=':
-    kind = ADAM_TOKEN_EQUAL;
+    if (current(lexer) == '=') {
+      advance(lexer);
+      kind = ADAM_TOKEN_EQUAL_EQUAL;
+    } else {
+      kind = ADAM_TOKEN_EQUAL;
+    }
+    break;
+  case '!':
+    if (current(lexer) == '=') {
+      advance(lexer);
+      kind = ADAM_TOKEN_BANG_EQUAL;
+    } else {
+      kind = ADAM_TOKEN_BANG;
+    }
+    break;
+  case '<':
+    if (current(lexer) == '=') {
+      advance(lexer);
+      kind = ADAM_TOKEN_LESS_EQUAL;
+    } else {
+      kind = ADAM_TOKEN_LESS;
+    }
+    break;
+  case '>':
+    if (current(lexer) == '=') {
+      advance(lexer);
+      kind = ADAM_TOKEN_GREATER_EQUAL;
+    } else {
+      kind = ADAM_TOKEN_GREATER;
+    }
+    break;
+  case '&':
+    if (current(lexer) == '&') {
+      advance(lexer);
+      kind = ADAM_TOKEN_AND_AND;
+    } else {
+      kind = ADAM_TOKEN_AMPERSAND;
+    }
+    break;
+  case '|':
+    if (current(lexer) != '|') {
+      adam_diagnostic(lexer->source, start, "lexical error",
+                      "expected '|' after '|'");
+      return false;
+    }
+    advance(lexer);
+    kind = ADAM_TOKEN_OR_OR;
     break;
   case '+':
-    kind = ADAM_TOKEN_PLUS;
+    if (current(lexer) == '=') {
+      advance(lexer);
+      kind = ADAM_TOKEN_PLUS_EQUAL;
+    } else {
+      kind = ADAM_TOKEN_PLUS;
+    }
     break;
   case '-':
     if (current(lexer) == '>') {
       advance(lexer);
       kind = ADAM_TOKEN_ARROW;
+    } else if (current(lexer) == '=') {
+      advance(lexer);
+      kind = ADAM_TOKEN_MINUS_EQUAL;
     } else {
       kind = ADAM_TOKEN_MINUS;
     }
     break;
   case '*':
-    kind = ADAM_TOKEN_STAR;
+    if (current(lexer) == '=') {
+      advance(lexer);
+      kind = ADAM_TOKEN_STAR_EQUAL;
+    } else {
+      kind = ADAM_TOKEN_STAR;
+    }
     break;
   case '/':
-    kind = ADAM_TOKEN_SLASH;
+    if (current(lexer) == '=') {
+      advance(lexer);
+      kind = ADAM_TOKEN_SLASH_EQUAL;
+    } else {
+      kind = ADAM_TOKEN_SLASH;
+    }
     break;
   default:
     if (value == '\0') {

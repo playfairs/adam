@@ -1,0 +1,31 @@
+tasks:
+    build:
+        run: nox setup build && nox build build
+    check:
+        run: nox setup build && nox build build && nox run adam -- check examples/main.atm
+    test:
+        run: |
+            set -e
+            nox setup build
+            nox build build
+            build/debug/test_compiler/test_compiler
+            build/debug/adam/adam check examples/main.atm
+            build/debug/adam/adam run examples/hello_world.atm
+            run_status=0
+            (cd examples && ../build/debug/adam/adam run) || run_status=$?
+            test "$run_status" -eq 10
+            run_status=0
+            (cd examples && ../build/debug/adam/adam run .) || run_status=$?
+            test "$run_status" -eq 10
+            if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ]; then
+                build/debug/test_integration/test_integration build/debug/adam/adam tests/integration/test_main.atm 10
+                build/debug/test_integration/test_integration build/debug/adam/adam examples/main.atm 10 default
+                build/debug/test_integration/test_integration build/debug/adam/adam tests/integration/test_overflow.atm 1
+                build/debug/test_integration/test_integration build/debug/adam/adam tests/integration/test_division.atm 254
+                build/debug/test_integration/test_integration build/debug/adam/adam tests/integration/test_division_overflow.atm 255
+                build/debug/test_integration/test_integration build/debug/adam/adam tests/integration/test_division_zero.atm trap
+            fi
+    release:
+        run: nox setup build --release && nox build build
+    install:
+        run: nox install
