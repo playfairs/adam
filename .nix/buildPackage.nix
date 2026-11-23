@@ -2,13 +2,12 @@
 assert pkgs.stdenv.hostPlatform.system == "aarch64-darwin";
 pkgs.stdenv.mkDerivation {
   pname = "adam";
-  version = "0.1.0";
+  version = "1.1.0";
   src = ../.;
-  nativeBuildInputs = [ noxPackage ];
+  nativeBuildInputs = [ noxPackage pkgs.rustc pkgs.cargo pkgs.clang ];
   buildPhase = ''
     runHook preBuild
-    nox setup build --release
-    nox build build
+    nox task release
     runHook postBuild
   '';
   doCheck = true;
@@ -20,11 +19,11 @@ pkgs.stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/bin"
-    cp build/release/adam/adam "$out/bin/adam"
+    cp target/release/adam "$out/bin/adam"
     runHook postInstall
   '';
   meta = {
-    description = "The Atomic Compiler";
+    description = "Adam 1.1 - The Atomic Compiler";
     platforms = [ "aarch64-darwin" ];
     mainProgram = "adam";
   };

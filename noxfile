@@ -1,31 +1,27 @@
 tasks:
     build:
-        run: nox setup build && nox build build
-    check:
-        run: nox setup build && nox build build && nox run adam -- check examples/main.atm
-    test:
-        run: |
-            set -e
-            nox setup build
-            nox build build
-            build/debug/test_compiler/test_compiler
-            build/debug/adam/adam check examples/main.atm
-            build/debug/adam/adam run examples/hello_world.atm
-            run_status=0
-            (cd examples && ../build/debug/adam/adam run) || run_status=$?
-            test "$run_status" -eq 10
-            run_status=0
-            (cd examples && ../build/debug/adam/adam run .) || run_status=$?
-            test "$run_status" -eq 10
-            if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ]; then
-                build/debug/test_integration/test_integration build/debug/adam/adam tests/integration/test_main.atm 10
-                build/debug/test_integration/test_integration build/debug/adam/adam examples/main.atm 10 default
-                build/debug/test_integration/test_integration build/debug/adam/adam tests/integration/test_overflow.atm 1
-                build/debug/test_integration/test_integration build/debug/adam/adam tests/integration/test_division.atm 254
-                build/debug/test_integration/test_integration build/debug/adam/adam tests/integration/test_division_overflow.atm 255
-                build/debug/test_integration/test_integration build/debug/adam/adam tests/integration/test_division_zero.atm trap
-            fi
+        run: cargo build --workspace
+    debug:
+        run: cargo build --workspace
     release:
-        run: nox setup build --release && nox build build
+        run: cargo build --workspace --release
+    check:
+        run: cargo run -p adam -- check examples/main.atm
+    test:
+        run: cargo test --workspace
+    fmt:
+        run: cargo fmt --all
+    lint:
+        run: cargo clippy --workspace --all-targets
+    clean:
+        run: cargo clean
     install:
-        run: nox install
+        run: cargo install --path compiler
+    runtime:
+        run: cargo build -p atom-runtime
+    runtime-test:
+        run: cargo test -p atom-runtime
+    standard:
+        run: cargo build -p atom-standard
+    standard-test:
+        run: cargo test -p atom-standard

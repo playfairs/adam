@@ -1,15 +1,16 @@
 { pkgs, noxPackage }:
 pkgs.mkShell {
   packages = [
+    pkgs.rustc
+    pkgs.cargo
+    pkgs.rustfmt
+    pkgs.clippy
     pkgs.clang
-    pkgs.clang-tools
-    pkgs.nixfmt
     pkgs.lldb
-    pkgs.gnumake
     pkgs.git
     noxPackage
   ];
   shellHook = ''
-    printf '%s\n' "Adam development environment: The Atomic Compiler"
+    printf '%s\n' "Adam 1.1 development environment: The Atomic Compiler"
   '';
 }
