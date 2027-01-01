@@ -1,9 +1,10 @@
 Adam 1.1
 =========
 
-**Adam 1.1** is being replaced by **`Bram 2.1 <https://github.com/playfairs/bram>`_, The Second Generation Atomic Compiler**.
+**Adam 1.1** is being replaced by **`Bram 2.1 <https://github.com/playfairs/bram>`_**, the second-generation Atomic Compiler.
 
-Adam is **The first generation Atomic Compiler** for the Atom systems programming language.
+Adam is the first-generation compiler for the Atom systems programming language.
+
 Atom source files use either ``.atom`` or ``.atm``.
 
 Adam 1.1 is a Rust workspace containing the Adam executable, the standalone
