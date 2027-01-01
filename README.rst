@@ -1,9 +1,7 @@
 Adam 1.1
 =========
 
-**Adam 1.1** is being replaced by **`Bram 2.1 <https://github.com/playfairs/bram>`_**, the second-generation Atomic Compiler.
-
-`Bram 2.1`_ is the second generation Atomic Compiler for Atom
+**Adam 1.1** is being replaced by ** `Bram 2.1`_, the second-generation Atomic Compiler.**
 
 .. _Bram 2.1: https://github.com/playfairs/bram
 
