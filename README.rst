@@ -3,6 +3,10 @@ Adam 1.1
 
 **Adam 1.1** is being replaced by **`Bram 2.1 <https://github.com/playfairs/bram>`_**, the second-generation Atomic Compiler.
 
+`Bram 2.1`_ is the second generation Atomic Compiler for Atom
+
+.. _Bram 2.1: https://github.com/playfairs/bram
+
 Adam is the first-generation compiler for the Atom systems programming language.
 
 Atom source files use either ``.atom`` or ``.atm``.
